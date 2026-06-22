@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Fichero · CRM básico</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --desk:#2B2F33;
+    --desk-dark:#202327;
+    --card:#F5F1E8;
+    --card-edge:#E2DCC9;
+    --oxblood:#8C3B2E;
+    --oxblood-dark:#6E2D22;
+    --teal:#2F6F62;
+    --teal-dark:#234F45;
+    --ink:#2B2420;
+    --ink-soft:#5C5347;
+    --warn:#B8542F;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--desk);
+    color:var(--card);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:28px 20px 60px;}
+
+  header.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+  header.top h1{
+    font-family:'Zilla Slab', serif;
+    font-weight:700;
+    font-size:2rem;
+    margin:0;
+    color:var(--card);
+    letter-spacing:0.5px;
+  }
+  header.top .sub{color:#A9A296;font-size:0.85rem;margin-top:4px;font-family:'IBM Plex Mono',monospace;}
+
+  /* Pestañas tipo separador de rolódex */
+  nav.tabs{display:flex;gap:0;margin-bottom:0;}
+  nav.tabs button{
+    font-family:'Zilla Slab', serif;
+    font-weight:700;
+    font-size:0.95rem;
+    padding:10px 22px 12px;
+    border:none;
+    cursor:pointer;
+    background:var(--desk-dark);
+    color:#9C9588;
+    border-radius:8px 8px 0 0;
+    position:relative;
+    top:1px;
+    transition:all .15s ease;
+  }
+  nav.tabs button.active{
+    background:var(--card);
+    color:var(--oxblood);
+  }
+  nav.tabs button:hover:not(.active){color:var(--card);}
+
+  main.panel{
+    background:var(--card);
+    border-radius:0 10px 10px 10px;
+    padding:24px;
+    color:var(--ink);
+    min-height:480px;
+  }
+
+  /* Toolbar */
+  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px;flex-wrap:wrap;}
+  .toolbar input[type=text]{
+    font-family:'IBM Plex Mono',monospace;
+    border:1px solid var(--card-edge);
+    background:#fff;
+    padding:8px 12px;
+    border-radius:6px;
+    font-size:0.85rem;
+    width:240px;
+  }
+  button.primary{
+    background:var(--oxblood);
+    color:#fff;
+    border:none;
+    padding:10px 16px;
+    border-radius:6px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:0.9rem;
+  }
+  button.primary:hover{background:var(--oxblood-dark);}
+  button.ghost{
+    background:transparent;
+    border:1px solid var(--card-edge);
+    color:var(--ink-soft);
+    padding:7px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:0.82rem;
+  }
+  button.ghost:hover{border-color:var(--oxblood);color:var(--oxblood);}
+  button.danger{color:var(--warn);border-color:var(--warn);}
+
+  /* Tarjetas de cliente — efecto ficha perforada */
+  .card-list{display:flex;flex-direction:column;gap:10px;}
+  .client-card{
+    display:flex;
+    background:#fff;
+    border:1px solid var(--card-edge);
+    border-left:none;
+    border-radius:0 6px 6px 0;
+    position:relative;
+    padding:14px 16px 14px 28px;
+    cursor:pointer;
+    transition:box-shadow .15s ease;
+  }
+  .client-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.08);}
+  .client-card .holes{
+    position:absolute;left:0;top:0;bottom:0;width:14px;
+    background:var(--card-edge);
+    border-radius:6px 0 0 6px;
+  }
+  .client-card .holes::before,.client-card .holes::after{
+    content:'';
+    position:absolute;left:4px;width:6px;height:6px;border-radius:50%;
+    background:var(--card);
+  }
+  .client-card .holes::before{top:14px;}
+  .client-card .holes::after{bottom:14px;}
+  .client-card .info{flex:1;}
+  .client-card .name{font-weight:600;font-size:1rem;}
+  .client-card .meta{font-family:'IBM Plex Mono',monospace;font-size:0.78rem;color:var(--ink-soft);margin-top:3px;}
+  .stage-tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.7rem;
+    padding:3px 9px;
+    border-radius:20px;
+    align-self:center;
+    white-space:nowrap;
+    color:#fff;
+  }
+
+  /* Pipeline kanban */
+  .pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  .stage-col{background:#fff;border:1px solid var(--card-edge);border-radius:8px;padding:10px;min-height:300px;}
+  .stage-col h3{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.75rem;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    margin:2px 6px 10px;
+    padding-bottom:6px;
+    border-bottom:2px solid var(--card-edge);
+  }
+  .pipe-card{
+    background:var(--card);
+    border:1px solid var(--card-edge);
+    border-radius:6px;
+    padding:9px 10px;
+    margin-bottom:8px;
+    font-size:0.85rem;
+    cursor:grab;
+  }
+  .pipe-card.dragging{opacity:.4;}
+  .pipe-card .pname{font-weight:600;}
+  .pipe-card .pcomp{font-family:'IBM Plex Mono',monospace;font-size:0.7rem;color:var(--ink-soft);}
+  .stage-col.dragover{background:#FBF7EE;outline:2px dashed var(--oxblood);}
+
+  /* Modal */
+  .overlay{
+    position:fixed;inset:0;background:rgba(20,18,15,.55);
+    display:none;align-items:center;justify-content:center;padding:20px;z-index:50;
+  }
+  .overlay.show{display:flex;}
+  .modal{
+    background:var(--card);
+    border-radius:10px;
+    padding:24px;
+    width:100%;
+    max-width:480px;
+    max-height:88vh;
+    overflow-y:auto;
+  }
+  .modal h2{font-family:'Zilla Slab',serif;margin-top:0;color:var(--oxblood);font-size:1.3rem;}
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:0.78rem;font-weight:600;color:var(--ink-soft);margin-bottom:4px;font-family:'IBM Plex Mono',monospace;}
+  .field input,.field select,.field textarea{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid var(--card-edge);
+    border-radius:6px;
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:0.9rem;
+    background:#fff;
+  }
+  .modal .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;}
+
+  .interactions{margin-top:18px;border-top:1px solid var(--card-edge);padding-top:14px;}
+  .interactions h4{font-family:'IBM Plex Mono',monospace;font-size:0.75rem;text-transform:uppercase;color:var(--ink-soft);margin:0 0 8px;}
+  .interaction-item{background:#fff;border:1px solid var(--card-edge);border-radius:6px;padding:8px 10px;margin-bottom:6px;font-size:0.85rem;}
+  .interaction-item .when{font-family:'IBM Plex Mono',monospace;font-size:0.7rem;color:var(--ink-soft);}
+  .empty{color:var(--ink-soft);font-style:italic;padding:30px 0;text-align:center;}
+  .note{font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:#7C766A;margin-top:20px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Fichero · CRM básico</h1>
+      <div class="sub">clientes &nbsp;/&nbsp; interacciones &nbsp;/&nbsp; pipeline</div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="clientes">Clientes</button>
+    <button class="tab-btn" data-tab="pipeline">Pipeline</button>
+  </nav>
+
+  <main class="panel">
+    <!-- VISTA CLIENTES -->
+    <section id="view-clientes">
+      <div class="toolbar">
+        <input type="text" id="search" placeholder="Buscar por nombre o empresa...">
+        <button class="primary" id="btnNuevoCliente">+ Nuevo cliente</button>
+      </div>
+      <div class="card-list" id="clientList"></div>
+    </section>
+
+    <!-- VISTA PIPELINE -->
+    <section id="view-pipeline" style="display:none;">
+      <div class="pipeline" id="pipelineBoard"></div>
+    </section>
+  </main>
+
+  <div class="note">Datos en memoria: se reinician al recargar la página. Es intencional para que el ejercicio se enfoque en lógica de UI/estado, no en persistencia.</div>
+</div>
+
+<!-- MODAL: nuevo / editar cliente -->
+<div class="overlay" id="clientOverlay">
+  <div class="modal">
+    <h2 id="modalTitle">Nuevo cliente</h2>
+    <form id="clientForm">
+      <input type="hidden" id="clientId">
+      <div class="field"><label>Nombre</label><input type="text" id="f_nombre" required></div>
+      <div class="field"><label>Empresa</label><input type="text" id="f_empresa"></div>
+      <div class="field"><label>Teléfono</label><input type="text" id="f_telefono"></div>
+      <div class="field"><label>Email</label><input type="email" id="f_email"></div>
+      <div class="field">
+        <label>Etapa</label>
+        <select id="f_etapa">
+          <option value="prospecto">Prospecto</option>
+          <option value="contactado">Contactado</option>
+          <option value="negociacion">Negociación</option>
+          <option value="cerrado">Cerrado</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button type="button" class="ghost" id="btnCancelar">Cancelar</button>
+        <button type="submit" class="primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: detalle de cliente + interacciones -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal">
+    <h2 id="detailName"></h2>
+    <div class="field" style="font-family:'IBM Plex Mono',monospace;font-size:0.82rem;color:var(--ink-soft);" id="detailMeta"></div>
+
+    <div class="interactions">
+      <h4>Registrar interacción</h4>
+      <div class="field">
+        <select id="i_tipo">
+          <option value="Llamada">Llamada</option>
+          <option value="Email">Email</option>
+          <option value="Reunión">Reunión</option>
+          <option value="Nota">Nota</option>
+        </select>
+      </div>
+      <div class="field"><textarea id="i_nota" rows="2" placeholder="¿Qué pasó?"></textarea></div>
+      <button type="button" class="primary" id="btnAddInteraction">Agregar</button>
+
+      <h4 style="margin-top:18px;">Historial</h4>
+      <div id="interactionList"></div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="danger ghost" id="btnDeleteClient">Eliminar cliente</button>
+      <button type="button" class="ghost" id="btnEditClient">Editar</button>
+      <button type="button" class="primary" id="btnCloseDetail">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- ESTADO ---------- */
+// Todo vive en memoria, en este arreglo. Cada cliente es un objeto plano.
+let clients = [
+  {
+    id: "CLI-0011",
+    nombre: "Andrés Felipe Medina Torres",
+    empresa: "Disney+ ESPN (Plan Básico/Estándar)",
+    telefono: "—",
+    email: "—",
+    etapa: "negociacion",
+    interactions: [
+      { fecha: "2026-06-22", tipo: "Llamada", nota: "OBJECIÓN (Precio): \"El costo me parece elevado frente a otras plataformas.\" Estrategia AIDA/SPIN/FAB: se reencuadró el precio como paquete combinado (streaming + deportes en una sola suscripción) frente a pagar varias plataformas por separado. Resultado: cliente acepta comparar costo acumulado actual." }
+    ]
+  },
+  {
+    id: "CLI-0012",
+    nombre: "Daniela Gómez Restrepo",
+    empresa: "Disney+ ESPN",
+    telefono: "—",
+    email: "—",
+    etapa: "negociacion",
+    interactions: [
+      { fecha: "2026-06-22", tipo: "Llamada", nota: "OBJECIÓN (Tiempo/Proceso): \"No cuento con tarjeta de crédito para realizar el pago.\" Estrategia: se resolvió el obstáculo de pago en la misma llamada ofreciendo PSE/efectivo en punto físico, evitando que la decisión se posponga. Resultado: en seguimiento, pendiente de confirmar ciudad para definir medio de pago." }
+    ]
+  },
+  {
+    id: "CLI-0013",
+    nombre: "Santiago Vargas Herrera",
+    empresa: "Disney+ ESPN (Plan Premium)",
+    telefono: "—",
+    email: "—",
+    etapa: "negociacion",
+    interactions: [
+      { fecha: "2026-06-22", tipo: "Llamada", nota: "OBJECIÓN (Precio): \"No considero que los beneficios adicionales justifiquen pagar más.\" Estrategia FAB: se identificó que su consumo real es de series/películas, no de funciones premium, y se recomendó el plan Estándar ($29.900) en vez del Premium. Resultado: en evaluación de plan ajustado a su uso." }
+    ]
+  },
+  {
+    id: "CLI-0014",
+    nombre: "Paula Andrea Castro López",
+    empresa: "Disney+ ESPN (Plan Familiar)",
+    telefono: "—",
+    email: "—",
+    etapa: "negociacion",
+    interactions: [
+      { fecha: "2026-06-22", tipo: "Llamada", nota: "OBJECIÓN (Necesidad): \"En mi hogar somos muchos usuarios y temo que no sea suficiente.\" Estrategia FAB: se ofreció el Plan Familiar ($49.900) con varios perfiles y reproducción simultánea. Resultado: cliente interesada, a la espera de confirmar número exacto de usuarios." }
+    ]
+  },
+  {
+    id: "CLI-0015",
+    nombre: "Felipe Andrés Ramírez Moreno",
+    empresa: "Disney+ ESPN",
+    telefono: "—",
+    email: "—",
+    etapa: "contactado",
+    interactions: [
+      { fecha: "2026-06-22", tipo: "Llamada", nota: "OBJECIÓN (Tiempo): \"Prefiero esperar una oferta con un descuento más atractivo.\" Estrategia AIDA: se ofreció activación inmediata para no perder contenido/eventos vigentes, con aviso prioritario si surge una promoción mejor. Resultado: cliente sigue evaluando, se programa nuevo contacto." }
+    ]
+  },
+  {
+    id: "CLI-0016",
+    nombre: "Juliana Martínez Cifuentes",
+    empresa: "Disney+ ESPN",
+    telefono: "—",
+    email: "—",
+    etapa: "negociacion",
+    interactions: [
+      { fecha: "2026-06-22", tipo: "Llamada", nota: "OBJECIÓN (Confianza): \"Me preocupa quedar atada a un contrato o cobros automáticos.\" Estrategia: se aclaró que no hay permanencia mínima y que la cancelación es autogestionada desde la cuenta. Resultado: objeción resuelta, cliente solicitó ver la opción de cancelación en la cuenta." }
+    ]
+  },
+  {
+    id: "CLI-0017",
+    nombre: "Sebastián Cardona Rojas",
+    empresa: "Disney+ ESPN (ESPN Premium Sports)",
+    telefono: "—",
+    email: "—",
+    etapa: "negociacion",
+    interactions: [
+      { fecha: "2026-06-22", tipo: "Llamada", nota: "OBJECIÓN (Necesidad): \"Los deportes que sigo no siempre están disponibles en la plataforma.\" Estrategia SPIN: se indagó qué deportes sigue para verificar cobertura real antes de prometer, y se recomendó ESPN Premium Sports por su cobertura ampliada. Resultado: pendiente de confirmar programación específica antes de cerrar." }
+    ]
+  },
+  {
+    id: "CLI-0020",
+    nombre: "Laura Camila Suárez Gómez",
+    empresa: "Disney+ ESPN",
+    telefono: "—",
+    email: "—",
+    etapa: "cerrado",
+    interactions: [
+      { fecha: "2026-06-22", tipo: "Llamada", nota: "OBJECIÓN (Confianza): \"He tenido malas experiencias con el servicio al cliente de otras plataformas y temo que ocurra lo mismo.\" Estrategia: se validó la experiencia previa y se compartieron los canales de soporte disponibles (chat, línea telefónica, redes). Resultado: objeción resuelta, cliente activó el servicio." }
+    ]
+  }
+];
+
+let activeClientId = null;     // cliente que se está viendo/editando en el modal
+let activeTab = "clientes";    // pestaña visible
+let searchTerm = "";
+
+const ETAPAS = [
+  { key: "prospecto",   label: "Prospecto",   color: "#8C3B2E" },
+  { key: "contactado",  label: "Contactado",  color: "#B8542F" },
+  { key: "negociacion", label: "Negociación", color: "#2F6F62" },
+  { key: "cerrado",     label: "Cerrado",     color: "#234F45" }
+];
+
+/* ---------- HELPERS ---------- */
+function getEtapa(key){ return ETAPAS.find(e => e.key === key) || ETAPAS[0]; }
+function findClient(id){ return clients.find(c => c.id === id); }
+
+/* ---------- RENDER: pestañas ---------- */
+function renderTabs(){
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === activeTab);
+  });
+  document.getElementById("view-clientes").style.display = activeTab === "clientes" ? "block" : "none";
+  document.getElementById("view-pipeline").style.display = activeTab === "pipeline" ? "block" : "none";
+}
+
+/* ---------- RENDER: lista de clientes ---------- */
+function renderClientList(){
+  const list = document.getElementById("clientList");
+  const term = searchTerm.toLowerCase();
+  const filtered = clients.filter(c =>
+    c.nombre.toLowerCase().includes(term) || c.empresa.toLowerCase().includes(term)
+  );
+
+  if(filtered.length === 0){
+    list.innerHTML = `<div class="empty">No hay clientes que coincidan con la búsqueda.</div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(c => {
+    const etapa = getEtapa(c.etapa);
+    return `
+      <div class="client-card" data-id="${c.id}">
+        <div class="holes"></div>
+        <div class="info">
+          <div class="name">${c.nombre}</div>
+          <div class="meta">${c.empresa || "—"} &nbsp;·&nbsp; ${c.telefono || "sin teléfono"}</div>
+        </div>
+        <span class="stage-tag" style="background:${etapa.color}">${etapa.label}</span>
+      </div>`;
+  }).join("");
+
+  list.querySelectorAll(".client-card").forEach(card => {
+    card.addEventListener("click", () => openDetail(card.dataset.id));
+  });
+}
+
+/* ---------- RENDER: pipeline (kanban) ---------- */
+function renderPipeline(){
+  const board = document.getElementById("pipelineBoard");
+  board.innerHTML = ETAPAS.map(etapa => `
+    <div class="stage-col" data-stage="${etapa.key}">
+      <h3 style="color:${etapa.color}">${etapa.label}</h3>
+      <div class="stage-drop" data-stage="${etapa.key}"></div>
+    </div>
+  `).join("");
+
+  ETAPAS.forEach(etapa => {
+    const col = board.querySelector(`.stage-drop[data-stage="${etapa.key}"]`);
+    const inStage = clients.filter(c => c.etapa === etapa.key);
+    col.innerHTML = inStage.map(c => `
+      <div class="pipe-card" draggable="true" data-id="${c.id}">
+        <div class="pname">${c.nombre}</div>
+        <div class="pcomp">${c.empresa || "—"}</div>
+      </div>
+    `).join("");
+  });
+
+  // Drag & drop: mover clientes de etapa arrastrando la tarjeta
+  board.querySelectorAll(".pipe-card").forEach(card => {
+    card.addEventListener("dragstart", e => {
+      card.classList.add("dragging");
+      e.dataTransfer.setData("text/plain", card.dataset.id);
+    });
+    card.addEventListener("dragend", () => card.classList.remove("dragging"));
+  });
+
+  board.querySelectorAll(".stage-col").forEach(col => {
+    col.addEventListener("dragover", e => { e.preventDefault(); col.classList.add("dragover"); });
+    col.addEventListener("dragleave", () => col.classList.remove("dragover"));
+    col.addEventListener("drop", e => {
+      e.preventDefault();
+      col.classList.remove("dragover");
+      const id = e.dataTransfer.getData("text/plain");
+      const client = findClient(id);
+      if(client){
+        client.etapa = col.dataset.stage;
+        renderAll();
+      }
+    });
+  });
+}
+
+function renderAll(){
+  renderTabs();
+  renderClientList();
+  renderPipeline();
+}
+
+/* ---------- MODAL: nuevo / editar cliente ---------- */
+const clientOverlay = document.getElementById("clientOverlay");
+
+function openClientForm(client = null){
+  document.getElementById("modalTitle").textContent = client ? "Editar cliente" : "Nuevo cliente";
+  document.getElementById("clientId").value = client ? client.id : "";
+  document.getElementById("f_nombre").value = client ? client.nombre : "";
+  document.getElementById("f_empresa").value = client ? client.empresa : "";
+  document.getElementById("f_telefono").value = client ? client.telefono : "";
+  document.getElementById("f_email").value = client ? client.email : "";
+  document.getElementById("f_etapa").value = client ? client.etapa : "prospecto";
+  clientOverlay.classList.add("show");
+}
+function closeClientForm(){ clientOverlay.classList.remove("show"); }
+
+document.getElementById("btnNuevoCliente").addEventListener("click", () => openClientForm());
+document.getElementById("btnCancelar").addEventListener("click", closeClientForm);
+
+document.getElementById("clientForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const id = document.getElementById("clientId").value;
+  const data = {
+    nombre: document.getElementById("f_nombre").value.trim(),
+    empresa: document.getElementById("f_empresa").value.trim(),
+    telefono: document.getElementById("f_telefono").value.trim(),
+    email: document.getElementById("f_email").value.trim(),
+    etapa: document.getElementById("f_etapa").value
+  };
+  if(!data.nombre) return;
+
+  if(id){
+    // editar: buscamos el cliente existente y le pegamos los nuevos datos
+    const client = findClient(id);
+    Object.assign(client, data);
+  } else {
+    // crear: nuevo objeto con id único e historial vacío
+    clients.push({ id: crypto.randomUUID(), interactions: [], ...data });
+  }
+  closeClientForm();
+  renderAll();
+});
+
+/* ---------- MODAL: detalle + interacciones ---------- */
+const detailOverlay = document.getElementById("detailOverlay");
+
+function openDetail(id){
+  activeClientId = id;
+  const c = findClient(id);
+  document.getElementById("detailName").textContent = c.nombre;
+  document.getElementById("detailMeta").textContent =
+    `${c.empresa || "sin empresa"} · ${c.telefono || "sin teléfono"} · ${c.email || "sin email"}`;
+  renderInteractions();
+  detailOverlay.classList.add("show");
+}
+function closeDetail(){ detailOverlay.classList.remove("show"); activeClientId = null; }
+
+function renderInteractions(){
+  const c = findClient(activeClientId);
+  const box = document.getElementById("interactionList");
+  if(!c.interactions.length){
+    box.innerHTML = `<div class="empty" style="padding:14px 0;">Sin interacciones registradas.</div>`;
+    return;
+  }
+  box.innerHTML = c.interactions.slice().reverse().map(i => `
+    <div class="interaction-item">
+      <div class="when">${i.fecha} · ${i.tipo}</div>
+      <div>${i.nota || "(sin nota)"}</div>
+    </div>
+  `).join("");
+}
+
+document.getElementById("btnAddInteraction").addEventListener("click", () => {
+  const c = findClient(activeClientId);
+  const tipo = document.getElementById("i_tipo").value;
+  const nota = document.getElementById("i_nota").value.trim();
+  c.interactions.push({ fecha: new Date().toLocaleString(), tipo, nota });
+  document.getElementById("i_nota").value = "";
+  renderInteractions();
+});
+
+document.getElementById("btnEditClient").addEventListener("click", () => {
+  const c = findClient(activeClientId);
+  closeDetail();
+  openClientForm(c);
+});
+
+document.getElementById("btnDeleteClient").addEventListener("click", () => {
+  if(!confirm("¿Eliminar este cliente? Esta acción no se puede deshacer.")) return;
+  clients = clients.filter(c => c.id !== activeClientId);
+  closeDetail();
+  renderAll();
+});
+
+document.getElementById("btnCloseDetail").addEventListener("click", closeDetail);
+
+/* ---------- NAV Y BÚSQUEDA ---------- */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeTab = btn.dataset.tab;
+    renderAll();
+  });
+});
+
+document.getElementById("search").addEventListener("input", e => {
+  searchTerm = e.target.value;
+  renderClientList();
+});
+
+/* ---------- ARRANQUE ---------- */
+renderAll();
+</script>
+</body>
+</html>
